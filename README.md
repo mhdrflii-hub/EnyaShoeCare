@@ -1,106 +1,126 @@
+# EnyaShoeCare
 
-# EnyaShoeCare 👟
+Website company profile dan panel administrator untuk usaha laundry dan perawatan sepatu. Pengunjung dapat melihat layanan, artikel, profil perusahaan, dan dokumentasi galeri yang dipublikasikan. Administrator mengelola konten melalui dashboard Laravel.
 
-**Web Application for Shoe Care Service Management**
+## Fitur
 
-EnyaShoeCare is a web application project built with Laravel to support shoe care service management.
+- Halaman publik Home, Services, Service Detail, About, Contact, artikel, dan galeri before-after.
+- Autentikasi administrator berbasis session Laravel, password hash, pembatasan percobaan login, dan middleware admin.
+- Dashboard dengan ringkasan jumlah layanan, artikel, galeri, profil, dan status layanan.
+- CRUD layanan dengan pencarian, filter, pagination, validasi, serta upload dan penggantian foto.
+- CRUD artikel dengan slug unik, draft/published, tanggal publikasi, dan thumbnail.
+- CRUD profil perusahaan dengan satu profil aktif, data kontak dinamis, dan fallback jika profil tidak tersedia.
+- CRUD galeri before-after dengan status publikasi dan unggahan foto.
+- Preview/cetak dan download PDF daftar layanan.
+- Seeder katalog dan konten awal yang aman dijalankan berulang.
 
-## About the Project
+## Teknologi
 
-EnyaShoeCare is developed as a web development project focused on organizing shoe care services through a web-based application.
+- PHP 8.3 dan Laravel 13.
+- Blade, CSS, JavaScript, Vite 8, dan Tailwind CSS 4.
+- SQLite (konfigurasi template) atau database Laravel lain yang didukung.
+- DomPDF (`barryvdh/laravel-dompdf` 3.1.2).
+- PHPUnit 12.
 
-## Tech Stack
+## Persyaratan
 
-- PHP
-- Laravel
-- SQLite
-- JavaScript
-- Vite
-- CSS
+- PHP 8.3+ dengan ekstensi PDO SQLite, fileinfo, dan GD.
+- Composer 2.
+- Node.js dan npm.
+- SQLite 3 CLI hanya jika menggunakan file SQL untuk import.
 
-## Features
+## Instalasi lokal
 
-- Web-based application interface
-- Shoe care service management
+```powershell
+composer install
+npm install
+Copy-Item .env.example .env
+php artisan key:generate
+```
 
-*Features will be updated based on the application's implemented functionality.*
+Pastikan `.env` lokal menggunakan SQLite (jangan menimpa atau membagikan `.env` milik pengguna):
 
-## Getting Started
+```dotenv
+DB_CONNECTION=sqlite
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+```
 
-### Requirements
+File database default adalah `database/database.sqlite`. Buat file tersebut jika belum ada, lalu jalankan migration dan data awal:
 
-- PHP
-- Composer
-- Node.js and npm
+```powershell
+New-Item -ItemType File -Force database\database.sqlite
+php artisan migrate --seed
+php artisan storage:link
+```
 
-### Installation
+Seeder membuat layanan awal, enam artikel panduan, enam galeri ilustrasi before-after berlabel jelas, serta profil perusahaan memakai informasi publik yang sudah ada pada source project. Seeder tidak membuat akun admin, password, atau credential.
 
-1. Clone the repository:
+### Membuat akun administrator
 
-   ```bash
-   git clone https://github.com/mhdrflii-hub/EnyaShoeCare.git
-   ```
+Jalankan command berikut. Password diminta secara tersembunyi dan dikonfirmasi; jangan menaruh password pada command line atau repository.
 
-2. Enter the project directory:
+```powershell
+php artisan admin:create --name="Nama Administrator" --email="admin@example.com"
+```
 
-   ```bash
-   cd EnyaShoeCare
-   ```
+Buka `/admin/login` untuk masuk. Akun dengan `is_admin` nonaktif tidak dapat login.
 
-3. Install PHP dependencies:
+### Menjalankan aplikasi
 
-   ```bash
-   composer install
-   ```
+Terminal pertama:
 
-4. Install JavaScript dependencies:
+```powershell
+php artisan serve
+```
 
-   ```bash
-   npm install
-   ```
+Terminal kedua:
 
-5. Create your environment file:
+```powershell
+npm run dev
+```
 
-   ```bash
-   cp .env.example .env
-   ```
+Unggahan gambar disimpan pada `storage/app/public/managed/`. Jalankan `php artisan storage:link` agar dapat diakses melalui web. Aset layanan bawaan tetap dibaca dari `public/images/services/`.
 
-   On Windows, you can use:
+## Import database SQL
 
-   ```powershell
-   Copy-Item .env.example .env
-   ```
+File [database/enya_shoecare.sql](database/enya_shoecare.sql) berisi skema SQLite dan data konten contoh; tidak berisi akun pengguna atau password. Untuk database baru:
 
-6. Generate the application key:
+```powershell
+New-Item -ItemType File -Force database\database.sqlite
+sqlite3 database\database.sqlite ".read database/enya_shoecare.sql"
+```
 
-   ```bash
-   php artisan key:generate
-   ```
+SQL ini khusus SQLite. Jangan mengimpor ke MySQL/PostgreSQL. File juga mencatat migration yang sudah diterapkan; setelah import, `php artisan migrate` hanya menjalankan migration baru yang belum tercatat. Untuk database yang telah berisi data penting, lakukan backup dahulu dan gunakan migration biasa, bukan import dump ini.
 
-7. Configure your database in `.env`, then run the migrations if needed:
+## Dashboard administrator
 
-   ```bash
-   php artisan migrate
-   ```
+Sidebar dashboard menyediakan Dashboard, Kelola Layanan, Kelola Artikel, Profil Perusahaan, Kelola Galeri, Laporan PDF, Lihat Website, dan Logout. Draft artikel/galeri hanya terlihat di panel admin. Hanya profil perusahaan aktif yang digunakan di halaman publik.
 
-8. Start the development server:
+## Pengujian dan pemeriksaan
 
-   ```bash
-   php artisan serve
-   ```
+Test menggunakan SQLite in-memory dan tidak memerlukan database lokal:
 
-   In another terminal, run:
+```powershell
+php artisan test
+php artisan route:list
+vendor\bin\pint --dirty --format agent
+npm run build
+```
 
-   ```bash
-   npm run dev
-   ```
+## Bonus: kesiapan Wasmer Edge
 
-## Developer
+Deployment belum disiapkan atau dijalankan. Dokumentasi resmi Wasmer menjelaskan mode WebAssembly WCGI/WASIX, bukan runtime PHP/Laravel umum; kompatibilitas PHP 8.3 beserta PDO dan ekstensi aplikasi ini belum terverifikasi. Database terkelola Wasmer hanya mencantumkan MySQL/PostgreSQL, sedangkan volume saat ini tidak direkomendasikan sebagai database karena semantik read-write-many. Sebelum deploy, perlu membuktikan runtime PHP yang kompatibel, memindahkan SQLite ke database terkelola, dan memilih penyimpanan upload yang persisten. Tidak ada konfigurasi atau deployment publik yang dibuat.
 
-**mhdrflii-hub**
+Referensi: [deployment modes](https://docs.wasmer.io/edge/learn/deployment-modes), [managed databases](https://docs.wasmer.io/edge/learn/databases), dan [persistent volumes](https://docs.wasmer.io/edge/learn/volumes).
 
-GitHub: https://github.com/mhdrflii-hub
+## Keamanan repository
 
----
+- Jangan commit `.env`, kredensial pribadi, password admin, API key, `vendor/`, atau `node_modules/`.
+- Buat akun administrator melalui `php artisan admin:create` setelah migration.
+- Sebelum rilis, periksa hasil `composer audit` dan perbarui dependency yang terdampak advisory setelah meninjau kompatibilitasnya.
 
-This project is part of my web development portfolio.
+## Pengembang
+
+**mhdrflii-hub** · [GitHub](https://github.com/mhdrflii-hub/EnyaShoeCare)

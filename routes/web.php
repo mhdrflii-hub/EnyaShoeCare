@@ -1,79 +1,54 @@
 <?php
 
+use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CompanyProfileController;
+use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\ServiceReportController;
 use Illuminate\Support\Facades\Route;
-
-
-/*
-|--------------------------------------------------------------------------
-| HOME
-|--------------------------------------------------------------------------
-*/
 
 Route::view('/', 'services.index', [
     'page' => 'home',
-    'pageTitle' => 'Home'
+    'pageTitle' => 'Home',
 ])->name('home');
-
 
 Route::view('/about', 'services.index', [
     'page' => 'about',
-    'pageTitle' => 'Tentang Kami'
+    'pageTitle' => 'Tentang Kami',
 ])->name('about');
-
 
 Route::view('/contact', 'services.index', [
     'page' => 'contact',
-    'pageTitle' => 'Kontak'
+    'pageTitle' => 'Kontak',
 ])->name('contact');
 
+Route::get('/services', [ServiceController::class, 'publicIndex'])->name('services.index');
+Route::get('/services/{service}', [ServiceController::class, 'show'])->name('services.show');
 
+Route::get('/articles', [ArticleController::class, 'publicIndex'])->name('articles.index');
+Route::get('/articles/{article:slug}', [ArticleController::class, 'publicShow'])->name('articles.show');
+Route::get('/galleries', [GalleryController::class, 'publicIndex'])->name('galleries.index');
 
-/*
-|--------------------------------------------------------------------------
-| USER SERVICES
-|--------------------------------------------------------------------------
-*/
+Route::get('/admin/login', [AuthController::class, 'create'])->name('admin.login');
+Route::post('/admin/login', [AuthController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('admin.login.store');
 
-Route::get('/services', [ServiceController::class, 'index'])
-    ->name('services.index');
+Route::redirect('/admin', '/admin/dashboard')
+    ->middleware('admin.auth')
+    ->name('admin');
 
+Route::middleware('admin.auth')->prefix('admin')->name('admin.')->group(function (): void {
+    Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
+    Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
 
-Route::get('/services/{service}', [ServiceController::class, 'show'])
-    ->name('services.show');
+    Route::resource('services', ServiceController::class)->except(['show']);
+    Route::resource('articles', ArticleController::class)->except(['show']);
+    Route::resource('company-profiles', CompanyProfileController::class)->except(['show']);
+    Route::resource('galleries', GalleryController::class)->except(['show']);
 
-
-
-/*
-|--------------------------------------------------------------------------
-| ADMIN SERVICES
-|--------------------------------------------------------------------------
-*/
-
-Route::prefix('admin')->name('admin.')->group(function () {
-
-
-    Route::get('/services', [ServiceController::class, 'adminIndex'])
-        ->name('services.index');
-
-
-    Route::get('/services/create', [ServiceController::class, 'create'])
-        ->name('services.create');
-
-
-    Route::post('/services', [ServiceController::class, 'store'])
-        ->name('services.store');
-
-
-    Route::get('/services/{service}/edit', [ServiceController::class, 'edit'])
-        ->name('services.edit');
-
-
-    Route::put('/services/{service}', [ServiceController::class, 'update'])
-        ->name('services.update');
-
-
-    Route::delete('/services/{service}', [ServiceController::class, 'destroy'])
-        ->name('services.destroy');
-
+    Route::get('/reports/services', [ServiceReportController::class, 'index'])->name('reports.services');
+    Route::get('/reports/services/download', [ServiceReportController::class, 'download'])->name('reports.services.download');
 });

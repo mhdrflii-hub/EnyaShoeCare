@@ -3,167 +3,126 @@
 namespace App\Http\Controllers;
 
 use App\Models\Service;
+use App\Support\PublicImageStorage;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class ServiceController extends Controller
 {
+    private const CATEGORIES = ['Cleaning', 'Special Care', 'Treatment', 'Repair', 'Express'];
 
-    /*
-    |--------------------------------------------------------------------------
-    | USER
-    |--------------------------------------------------------------------------
-    */
+    private const STATUSES = ['Tersedia', 'Tidak Tersedia'];
 
-
-    public function index()
+    public function publicIndex(): View
     {
-        $services = Service::all();
-
         return view('services.index', [
-            'services' => $services,
+            'services' => Service::query()->latest()->paginate(9),
             'page' => 'services',
-            'pageTitle' => 'Layanan'
+            'pageTitle' => 'Layanan',
         ]);
     }
 
-
-
-    public function show(Service $service)
+    public function show(Service $service): View
     {
-        return view('services.show', [
-            'service' => $service
-        ]);
+        return view('services.show', ['service' => $service]);
     }
 
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | ADMIN
-    |--------------------------------------------------------------------------
-    */
-
-
-    public function adminIndex()
+    public function index(Request $request): View
     {
-        $services = Service::all();
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'category' => ['nullable', Rule::in(self::CATEGORIES)],
+            'status' => ['nullable', Rule::in(self::STATUSES)],
+        ]);
+
+        $services = Service::query()
+            ->when($filters['search'] ?? null, fn ($query, $search) => $query->where('name', 'like', '%'.$search.'%'))
+            ->when($filters['category'] ?? null, fn ($query, $category) => $query->where('category', $category))
+            ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
 
         return view('admin.services.index', [
-            'services' => $services
+            'services' => $services,
+            'categories' => self::CATEGORIES,
+            'statuses' => self::STATUSES,
         ]);
     }
 
-
-
-    public function create()
+    public function create(): View
     {
-        return view('admin.services.create');
+        return view('admin.services.create', [
+            'categories' => self::CATEGORIES,
+            'statuses' => self::STATUSES,
+        ]);
     }
 
-
-
-    public function store(Request $request)
+    public function store(Request $request, PublicImageStorage $images): RedirectResponse
     {
-
-        $request->validate([
-            'name' => 'required',
-            'description' => 'required',
-            'price' => 'required',
-            'duration' => 'required',
-            'category' => 'required',
-            'status' => 'required',
-            'image' => 'nullable'
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string', 'max:5000'],
+            'price' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
+            'duration' => ['required', 'string', 'max:100'],
+            'category' => ['required', Rule::in(self::CATEGORIES)],
+            'status' => ['required', Rule::in(self::STATUSES)],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
+        if ($request->hasFile('image')) {
+            $validated['image'] = $images->store($request->file('image'), 'services');
+        }
 
-        Service::create([
+        Service::query()->create($validated);
 
-            'name' => $request->name,
-
-            'description' => $request->description,
-
-            'price' => $request->price,
-
-            'duration' => $request->duration,
-
-            'category' => $request->category,
-
-            'status' => $request->status,
-
-            'image' => $request->image
-
-        ]);
-
-
-        return redirect()
-            ->route('admin.services.index')
-            ->with('success', 'Layanan berhasil ditambahkan');
+        return redirect()->route('admin.services.index')->with('success', 'Layanan berhasil ditambahkan.');
     }
 
-
-
-
-    public function edit(Service $service)
+    public function edit(Service $service): View
     {
         return view('admin.services.edit', [
-            'service' => $service
+            'service' => $service,
+            'categories' => self::CATEGORIES,
+            'statuses' => self::STATUSES,
         ]);
     }
 
-
-
-
-
-    public function update(Request $request, Service $service)
+    public function update(Request $request, Service $service, PublicImageStorage $images): RedirectResponse
     {
-
-        $request->validate([
-            'name' => 'required',
-            'description' => 'required',
-            'price' => 'required',
-            'duration' => 'required',
-            'category' => 'required',
-            'status' => 'required',
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string', 'max:5000'],
+            'price' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
+            'duration' => ['required', 'string', 'max:100'],
+            'category' => ['required', Rule::in(self::CATEGORIES)],
+            'status' => ['required', Rule::in(self::STATUSES)],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
+        $oldImage = $service->image;
+        if ($request->hasFile('image')) {
+            $newImage = $images->store($request->file('image'), 'services');
+            $validated['image'] = $newImage;
+        }
 
-        $service->update([
+        $service->update($validated);
 
-            'name' => $request->name,
+        if ($request->hasFile('image')) {
+            $images->delete($oldImage);
+        }
 
-            'description' => $request->description,
-
-            'price' => $request->price,
-
-            'duration' => $request->duration,
-
-            'category' => $request->category,
-
-            'status' => $request->status,
-
-            // gambar tetap pakai yang lama
-            'image' => $service->image,
-
-        ]);
-
-
-        return redirect()
-            ->route('admin.services.index')
-            ->with('success', 'Layanan berhasil diperbarui');
+        return redirect()->route('admin.services.index')->with('success', 'Layanan berhasil diperbarui.');
     }
 
-
-
-
-
-    public function destroy(Service $service)
+    public function destroy(Service $service, PublicImageStorage $images): RedirectResponse
     {
-
+        $image = $service->image;
         $service->delete();
+        $images->delete($image);
 
-
-        return redirect()
-            ->route('admin.services.index')
-            ->with('success', 'Layanan berhasil dihapus');
+        return redirect()->route('admin.services.index')->with('success', 'Layanan berhasil dihapus.');
     }
 }

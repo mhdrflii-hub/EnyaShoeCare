@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $service->name }} - EnyaShoeCare</title>
+    <title>{{ $service->name }} - {{ $companyProfile?->name ?? 'EnyaShoeCare' }}</title>
 
     @vite(['resources/css/app.css', 'resources/css/services.css', 'resources/js/app.js'])
 
@@ -131,7 +131,7 @@
 
     <nav>
         <a href="{{ route('home') }}" class="logo">
-            Enya<span>ShoeCare</span>
+            {{ $companyProfile?->name ?? 'EnyaShoeCare' }}
         </a>
 
         <a href="{{ route('services.index') }}" class="back">
@@ -142,9 +142,8 @@
     <main class="detail">
         <div>
             <img
-                src="{{ asset('images/' . $service->image) }}"
+                src="{{ $service->imageUrl() }}"
                 alt="{{ $service->name }}"
-                onerror="this.onerror=null;this.src='{{ asset($service->image) }}';"
             >
         </div>
 
@@ -177,9 +176,7 @@
         </div>
     </main>
 
-    <footer>
-        © {{ date('Y') }} EnyaShoeCare. Laundry Sepatu Profesional.
-    </footer>
+    @include('partials.public-footer', ['companyProfile' => $companyProfile])
 
 </body>
 </html>

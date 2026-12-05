@@ -26,7 +26,7 @@
     <nav>
 
         <div class="logo">
-            Enya<span>ShoeCare</span>
+            {{ $companyProfile?->name ?? 'EnyaShoeCare' }}
         </div>
 
 
@@ -43,6 +43,14 @@
                 <a href="{{ route('services.index') }}">
                     Layanan
                 </a>
+            </li>
+
+            <li>
+                <a href="{{ route('articles.index') }}">Artikel</a>
+            </li>
+
+            <li>
+                <a href="{{ route('galleries.index') }}">Galeri</a>
             </li>
 
 
@@ -72,7 +80,7 @@
     <section class="hero-home">
 
         <div class="hero-text">
-            <span class="hero-eyebrow">Premium Shoe Care</span>
+            <span class="hero-eyebrow">{{ $companyProfile?->tagline ?? 'Premium Shoe Care' }}</span>
 
             <h1>
                 Sepatu Bersih,
@@ -80,10 +88,7 @@
                 <span>Tampil Lebih Percaya Diri</span>
             </h1>
 
-            <p>
-                EnyaShoeCare menyediakan layanan perawatan sepatu profesional
-                mulai dari cleaning, treatment hingga repaint dengan hasil terbaik.
-            </p>
+            <p>{{ $companyProfile?->description ?? 'Informasi perusahaan belum tersedia.' }}</p>
 
             <div class="hero-actions">
                 <a href="{{ route('services.index') }}" class="btn">
@@ -108,7 +113,7 @@
                 fetchpriority="high"
                 decoding="async">
             <div class="hero-image-caption">
-                <span>ENYASHOECARE</span>
+                <span>{{ $companyProfile?->name ?? 'EnyaShoeCare' }}</span>
                 <strong>Perawatan sepatu dengan perhatian pada detail.</strong>
             </div>
             <div class="hero-image-mark" aria-hidden="true">CARE<br>WITH<br>DETAIL</div>
@@ -191,7 +196,7 @@
 
 
                 <img
-                    src="{{ asset('images/'.$service->image) }}"
+                    src="{{ $service->imageUrl() }}"
                     alt="{{ $service->name }}">
 
 
@@ -207,6 +212,7 @@
                     <span class="category">
                         {{ $service->category }}
                     </span>
+                    <span class="duration">{{ $service->status }}</span>
 
 
                     <p>
@@ -249,20 +255,17 @@
         <section class="inner-page-hero">
             <div class="inner-page-copy">
                 <span class="hero-eyebrow">Cerita kami</span>
-                <h1>Tentang EnyaShoeCare</h1>
-                <p>
-                    Kami membantu merawat sepatu agar tetap bersih, nyaman, dan siap menemani aktivitas Anda.
-                    Setiap pasang ditangani dengan memperhatikan jenis bahan dan kebutuhan perawatannya.
-                </p>
+                <h1>Tentang {{ $companyProfile?->name ?? 'EnyaShoeCare' }}</h1>
+                <p>{{ $companyProfile?->description ?? 'Informasi perusahaan belum tersedia.' }}</p>
                 <a href="{{ route('services.index') }}" class="inner-primary-button">
                     Kenali layanan kami <span aria-hidden="true">→</span>
                 </a>
             </div>
 
             <div class="inner-page-image">
-                <img src="{{ asset('images/services/leather-care.jpg') }}" alt="Sepatu kulit yang dirawat dengan teliti" loading="eager" fetchpriority="high" decoding="async">
+                <img src="{{ $companyProfile?->image ? $companyProfile->imageUrl() : asset('images/services/leather-care.jpg') }}" alt="Foto profil {{ $companyProfile?->name ?? 'EnyaShoeCare' }}" loading="eager" fetchpriority="high" decoding="async">
                 <div class="inner-image-note">
-                    <span>ENYASHOECARE</span>
+                    <span>{{ $companyProfile?->name ?? 'EnyaShoeCare' }}</span>
                     <strong>Dirawat dengan perhatian pada detail.</strong>
                 </div>
             </div>
@@ -273,40 +276,32 @@
                 <img src="{{ asset('images/services/deep-clean.jpg') }}" alt="Sepatu sedang melalui proses pembersihan" loading="lazy" decoding="async">
             </div>
             <div class="about-story-copy">
-                <span class="page-kicker">Lebih dari sekadar bersih</span>
-                <h2>Perawatan yang tepat dimulai dengan memahami kebutuhan sepatu.</h2>
-                <p>
-                    Dari cleaning hingga treatment dan repaint, EnyaShoeCare menyediakan pilihan perawatan
-                    untuk berbagai kebutuhan. Kami ingin membantu Anda menjaga tampilan sepatu tanpa
-                    mengabaikan karakter materialnya.
-                </p>
-                <p>
-                    Sebelum memilih layanan, Anda dapat berkonsultasi mengenai kondisi sepatu dan perawatan
-                    yang sesuai.
-                </p>
+                <span class="page-kicker">Sejarah dan informasi usaha</span>
+                <h2>{{ $companyProfile?->tagline ?? 'Tentang usaha kami' }}</h2>
+                <p>{{ $companyProfile?->history ?? 'Informasi sejarah usaha belum tersedia.' }}</p>
             </div>
         </section>
 
         <section class="about-values">
             <div class="about-values-heading">
-                <span class="page-kicker">Cara kami merawat</span>
-                <h2>Perhatian pada setiap detail.</h2>
+                <span class="page-kicker">Profil perusahaan</span>
+                <h2>{{ $companyProfile?->name ?? 'EnyaShoeCare' }}</h2>
             </div>
             <div class="about-value-grid">
                 <article class="about-value-card">
                     <span>01</span>
-                    <h3>Kenali material</h3>
-                    <p>Jenis bahan dan kondisi sepatu menjadi pertimbangan dalam memilih perawatan.</p>
+                    <h3>Visi</h3>
+                    <p>{{ $companyProfile?->vision ?: 'Informasi visi belum tersedia.' }}</p>
                 </article>
                 <article class="about-value-card">
                     <span>02</span>
-                    <h3>Proses dengan teliti</h3>
-                    <p>Setiap layanan dikerjakan dengan memperhatikan kebersihan dan detail sepatu.</p>
+                    <h3>Misi</h3>
+                    <p>{{ $companyProfile?->mission ?: 'Informasi misi belum tersedia.' }}</p>
                 </article>
                 <article class="about-value-card">
                     <span>03</span>
-                    <h3>Konsultasi yang jelas</h3>
-                    <p>Anda dapat bertanya lebih dulu agar layanan yang dipilih sesuai kebutuhan.</p>
+                    <h3>Area layanan</h3>
+                    <p>{{ $companyProfile?->service_area ?: 'Informasi area layanan belum tersedia.' }}</p>
                 </article>
             </div>
         </section>
@@ -350,31 +345,37 @@
                 <article class="contact-card">
                     <span class="contact-card-index">01 / WHATSAPP</span>
                     <h3>Telepon & WhatsApp</h3>
-                    <a href="tel:+6285770159694">0857 7015 9694</a>
-                    <a href="https://wa.me/6285770159694" target="_blank" rel="noopener noreferrer" class="contact-action">
-                        Chat via WhatsApp <span aria-hidden="true">↗</span>
-                    </a>
+                    @if ($companyProfile?->whatsapp)
+                        <a href="tel:{{ preg_replace('/\D+/', '', $companyProfile->whatsapp) }}">{{ $companyProfile->whatsapp }}</a>
+                        @if ($companyProfile->whatsappNumber())
+                            <a href="https://wa.me/{{ $companyProfile->whatsappNumber() }}" target="_blank" rel="noopener noreferrer" class="contact-action">Chat via WhatsApp <span aria-hidden="true">↗</span></a>
+                        @endif
+                    @else
+                        <p>Informasi nomor WhatsApp belum tersedia.</p>
+                    @endif
                 </article>
 
                 <article class="contact-card">
                     <span class="contact-card-index">02 / EMAIL</span>
                     <h3>Email</h3>
-                    <a href="mailto:enyashoecare@gmail.com">enyashoecare@gmail.com</a>
+                    @if ($companyProfile?->email)
+                        <a href="mailto:{{ $companyProfile->email }}">{{ $companyProfile->email }}</a>
+                    @else
+                        <p>Informasi email belum tersedia.</p>
+                    @endif
                     <p>Kirim pertanyaan atau konsultasi melalui email.</p>
                 </article>
 
                 <article class="contact-card">
                     <span class="contact-card-index">03 / LOKASI</span>
                     <h3>Alamat</h3>
-                    <p>Jl. H. Maksum, RT.04/RW.02, Sawangan Baru, Kec. Sawangan, Kota Depok, Jawa Barat .</p>
+                    <p>{{ $companyProfile?->address ?: 'Informasi alamat belum tersedia.' }}</p>
                 </article>
 
                 <article class="contact-card">
                     <span class="contact-card-index">04 / JAM LAYANAN</span>
                     <h3>Jam Operasional</h3>
-                    <p> Kami melayani perawatan sepatu setiap Senin - Sabtu,
-                        pukul 09.00 - 17.00 WIB.
-                        Silakan hubungi kami untuk konsultasi dan pemesanan layanan..</p>
+                    <p>{{ $companyProfile?->operating_hours ?: 'Informasi jam operasional belum tersedia.' }}</p>
                 </article>
             </div>
 
@@ -383,9 +384,7 @@
                     <span class="page-kicker">Jangkauan layanan</span>
                     <h3>Area Layanan</h3>
                 </div>
-                <p>Melayani area sawangan dan sekitarnya dengan layanan
-                    perawatan sepatu berkualitas serta kemudahan antar
-                    jemput sepatu untuk pelanggan.</p>
+                <p>{{ $companyProfile?->service_area ?: 'Informasi area layanan belum tersedia.' }}</p>
             </div>
         </section>
     </main>
@@ -396,13 +395,7 @@
 
 
 
-    <footer>
-
-        <p>
-            © {{ date('Y') }} EnyaShoeCare
-        </p>
-
-    </footer>
+    @include('partials.public-footer', ['companyProfile' => $companyProfile])
 
 
 </body>

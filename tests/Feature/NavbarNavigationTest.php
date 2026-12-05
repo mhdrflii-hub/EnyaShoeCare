@@ -2,10 +2,14 @@
 
 namespace Tests\Feature;
 
+use Database\Seeders\CompanyProfileSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class NavbarNavigationTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_home_page_links_to_each_navigation_page(): void
     {
         $response = $this->get(route('home'));
@@ -22,7 +26,7 @@ class NavbarNavigationTest extends TestCase
         $this->get(route('about'))
             ->assertSee('Tentang EnyaShoeCare')
             ->assertSee('Tentang Kami')
-            ->assertSee('Kenali material')
+            ->assertSee('Informasi visi belum tersedia.')
             ->assertSee('images/services/leather-care.jpg');
 
         $this->get(route('contact'))
@@ -35,7 +39,7 @@ class NavbarNavigationTest extends TestCase
     public function test_services_link_opens_the_service_catalog(): void
     {
         $this->get(route('services.index'))
-            ->assertSee('Layanan EnyaShoeCare')
+            ->assertSee('EnyaShoeCare - Layanan')
             ->assertSee('Daftar Layanan');
     }
 
@@ -50,16 +54,18 @@ class NavbarNavigationTest extends TestCase
             ->assertSee('Rawat setiap pasang sepatu dengan tepat.');
     }
 
-    public function test_contact_page_displays_contact_details_and_editable_placeholders(): void
+    public function test_contact_page_displays_company_profile_details(): void
     {
+        $this->seed(CompanyProfileSeeder::class);
+
         $this->get(route('contact'))
-            ->assertSee('href="tel:+6285770159694"', false)
+            ->assertSee('href="tel:085770159694"', false)
             ->assertSee('0857 7015 9694')
             ->assertSee('href="https://wa.me/6285770159694"', false)
             ->assertSee('href="mailto:enyashoecare@gmail.com"', false)
             ->assertSee('enyashoecare@gmail.com')
-            ->assertSee('Ganti dengan alamat lengkap usaha')
-            ->assertSee('Ganti dengan hari dan jam operasional usaha')
-            ->assertSee('Ganti dengan area layanan');
+            ->assertSee('Jl. H. Maksum')
+            ->assertSee('09.00–17.00 WIB')
+            ->assertSee('area Sawangan dan sekitarnya');
     }
 }

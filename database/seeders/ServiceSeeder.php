@@ -2,14 +2,14 @@
 
 namespace Database\Seeders;
 
+use App\Models\Service;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class ServiceSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::table('services')->insert([
+        $services = [
             [
                 'name' => 'Deep Clean',
                 'description' => 'Pembersihan menyeluruh untuk sepatu yang kotor dan membutuhkan perawatan ekstra.',
@@ -100,6 +100,10 @@ class ServiceSeeder extends Seeder
                 'category' => 'Cleaning',
                 'status' => 'Tersedia',
             ],
-        ]);
+        ];
+
+        foreach ($services as $service) {
+            Service::query()->firstOrCreate(['name' => $service['name']], $service);
+        }
     }
 }
